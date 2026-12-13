@@ -66,17 +66,6 @@ public class JdbcUserDaoImpl implements UserDao {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement("""
-                    /**
-                     * Thực hiện thao tác users trong phạm vi trách nhiệm của JdbcUserDaoImpl.
-                     * @param username tên đăng nhập dùng để xác định người thao tác
-                     * @param email email cần kiểm tra hoặc lưu
-                     * @param password_hash giá trị password_hash phục vụ thao tác
-                     * @param role giá trị role phục vụ thao tác
-                     * @param customer_id giá trị customer_id phục vụ thao tác
-                     * @param teacher_id giá trị teacher_id phục vụ thao tác
-                     * @param RETURN_GENERATED_KEYS giá trị RETURN_GENERATED_KEYS phục vụ thao tác
-                     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                     */
                     INSERT INTO users (username, email, password_hash, role, customer_id, teacher_id, active)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                     """, Statement.RETURN_GENERATED_KEYS);

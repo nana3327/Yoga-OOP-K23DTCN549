@@ -145,14 +145,6 @@ public class JdbcTeacherWorkLogDaoImpl implements TeacherWorkLogDao {
         return jdbcTemplate.query("""
                 SELECT id FROM teacher_work_logs
                 WHERE teacher_id = ? AND status = 'APPROVED' AND payroll_id IS NULL
-                  /**
-                   * Thực hiện thao tác DATE trong phạm vi trách nhiệm của JdbcTeacherWorkLogDaoImpl.
-                   * @param actual_start giá trị actual_start phục vụ thao tác
-                   * @param teacherId mã giảng viên
-                   * @param start ngày hoặc thời điểm bắt đầu
-                   * @param end ngày hoặc thời điểm kết thúc
-                   * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                   */
                   AND DATE(actual_start) BETWEEN ? AND ?
                 ORDER BY actual_start, id FOR UPDATE
                 """, (rs, rowNum) -> rs.getLong("id"), teacherId, start, end);
@@ -168,11 +160,6 @@ public class JdbcTeacherWorkLogDaoImpl implements TeacherWorkLogDao {
         if (logIds.isEmpty()) return new WorkLogTotals(0, BigDecimal.ZERO);
         String placeholders = String.join(",", java.util.Collections.nCopies(logIds.size(), "?"));
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Thực hiện thao tác COALESCE trong phạm vi trách nhiệm của JdbcTeacherWorkLogDaoImpl.
-                 * @param minutes giá trị minutes phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT COALESCE(SUM(approved_minutes), 0) AS minutes,
                        COALESCE(SUM(amount), 0) AS amount
                 FROM teacher_work_logs WHERE id IN (""" + placeholders + ")",

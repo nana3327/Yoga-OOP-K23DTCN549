@@ -76,18 +76,6 @@ public class JdbcAttendanceDaoImpl implements AttendanceDao {
     public void upsert(long registrationId, long sessionId, AttendanceStatus status,
                        String note, long markedBy) {
         jdbcTemplate.update("""
-                /**
-                 * Thực hiện thao tác attendances trong phạm vi trách nhiệm của JdbcAttendanceDaoImpl.
-                 * @param registration_id giá trị registration_id phục vụ thao tác
-                 * @param session_id giá trị session_id phục vụ thao tác
-                 * @param status trạng thái nghiệp vụ cần áp dụng
-                 * @param note ghi chú nghiệp vụ, có thể để trống
-                 * @param registrationId mã đăng ký lớp
-                 * @param sessionId mã buổi học
-                 * @param note ghi chú nghiệp vụ, có thể để trống
-                 * @param markedBy giá trị markedBy phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 INSERT INTO attendances (registration_id, session_id, status, note, marked_by)
                 VALUES (?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note),

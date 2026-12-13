@@ -106,12 +106,6 @@ public class JdbcYogaClassDaoImpl implements YogaClassDao {
     @Override
     public boolean hasActiveRegistrations(long classId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcYogaClassDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param classId giá trị classId phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM registrations
                     WHERE class_id = ? AND status IN ('PENDING','CONFIRMED') AND deleted_at IS NULL)
                 """, Boolean.class, classId);
@@ -176,11 +170,6 @@ public class JdbcYogaClassDaoImpl implements YogaClassDao {
         int changed = jdbcTemplate.update("""
                 UPDATE classes SET deleted_at = CURRENT_TIMESTAMP
                 WHERE id = ? AND deleted_at IS NULL
-                  /**
-                   * Kiểm tra ràng buộc JdbcYogaClassDaoImpl tương ứng với điều kiện được cung cấp.
-                   * @param id mã định danh của đối tượng
-                   * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                   */
                   AND NOT EXISTS (SELECT 1 FROM registrations r WHERE r.class_id = classes.id)
                   AND NOT EXISTS (SELECT 1 FROM class_sessions s WHERE s.class_id = classes.id)
                 """, id);

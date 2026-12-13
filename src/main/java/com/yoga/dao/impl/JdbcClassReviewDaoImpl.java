@@ -30,13 +30,6 @@ public class JdbcClassReviewDaoImpl implements ClassReviewDao {
     @Override
     public boolean canReview(long customerId, long classId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcClassReviewDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param customerId giá trị customerId phục vụ thao tác
-                 * @param classId giá trị classId phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(
                     SELECT 1 FROM registrations r
                     JOIN attendances a ON a.registration_id = r.id
@@ -56,13 +49,6 @@ public class JdbcClassReviewDaoImpl implements ClassReviewDao {
     @Override
     public boolean hasReviewed(long customerId, long classId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcClassReviewDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param customerId giá trị customerId phục vụ thao tác
-                 * @param classId giá trị classId phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM class_reviews WHERE customer_id = ? AND class_id = ?)
                 """, Boolean.class, customerId, classId);
     }
@@ -74,13 +60,6 @@ public class JdbcClassReviewDaoImpl implements ClassReviewDao {
     @Override
     public void insert(ClassReview review) {
         jdbcTemplate.update("""
-                /**
-                 * Thực hiện thao tác class_reviews trong phạm vi trách nhiệm của JdbcClassReviewDaoImpl.
-                 * @param customer_id giá trị customer_id phục vụ thao tác
-                 * @param class_id giá trị class_id phục vụ thao tác
-                 * @param rating giá trị rating phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 INSERT INTO class_reviews (customer_id, class_id, rating, comment)
                 VALUES (?, ?, ?, ?)
                 """, review.getCustomerId(), review.getClassId(), review.getRating(), review.getComment());

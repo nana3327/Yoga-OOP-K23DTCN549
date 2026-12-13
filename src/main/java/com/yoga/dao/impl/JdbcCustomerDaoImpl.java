@@ -41,7 +41,7 @@ public class JdbcCustomerDaoImpl implements CustomerDao {
     public List<Customer> search(String keyword) {
         String term = keyword == null ? "" : keyword.trim();
         String like = "%" + term + "%";
-        return jdbcTemplate.query("SELECT " + COLUMNS + """
+        return jdbcTemplate.query("SELECT " + COLUMNS + " " + """
                 FROM customers
                 WHERE deleted_at IS NULL
                   AND (? = '' OR name LIKE ? OR email LIKE ? OR phone LIKE ?)
@@ -71,23 +71,10 @@ public class JdbcCustomerDaoImpl implements CustomerDao {
     public boolean existsEmail(String email, Long exceptId) {
         if (exceptId == null) {
             return jdbcTemplate.queryForObject("""
-                    /**
-                     * Kiểm tra ràng buộc JdbcCustomerDaoImpl tương ứng với điều kiện được cung cấp.
-                     * @param class giá trị class phục vụ thao tác
-                     * @param email email cần kiểm tra hoặc lưu
-                     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                     */
                     SELECT EXISTS(SELECT 1 FROM customers WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL)
                     """, Boolean.class, email);
         }
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcCustomerDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param email email cần kiểm tra hoặc lưu
-                 * @param exceptId mã hồ sơ được loại trừ khi kiểm tra trùng
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM customers
                     WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL AND id <> ?)
                 """, Boolean.class, email, exceptId);
@@ -103,23 +90,10 @@ public class JdbcCustomerDaoImpl implements CustomerDao {
     public boolean existsPhone(String phone, Long exceptId) {
         if (exceptId == null) {
             return jdbcTemplate.queryForObject("""
-                    /**
-                     * Kiểm tra ràng buộc JdbcCustomerDaoImpl tương ứng với điều kiện được cung cấp.
-                     * @param class giá trị class phục vụ thao tác
-                     * @param phone số điện thoại cần kiểm tra hoặc lưu
-                     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                     */
                     SELECT EXISTS(SELECT 1 FROM customers WHERE phone = ? AND deleted_at IS NULL)
                     """, Boolean.class, phone);
         }
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcCustomerDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param phone số điện thoại cần kiểm tra hoặc lưu
-                 * @param exceptId mã hồ sơ được loại trừ khi kiểm tra trùng
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM customers WHERE phone = ? AND deleted_at IS NULL AND id <> ?)
                 """, Boolean.class, phone, exceptId);
     }
@@ -134,16 +108,6 @@ public class JdbcCustomerDaoImpl implements CustomerDao {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement statement = connection.prepareStatement("""
-                    /**
-                     * Thực hiện thao tác customers trong phạm vi trách nhiệm của JdbcCustomerDaoImpl.
-                     * @param name giá trị name phục vụ thao tác
-                     * @param phone số điện thoại cần kiểm tra hoặc lưu
-                     * @param email email cần kiểm tra hoặc lưu
-                     * @param birthday giá trị birthday phục vụ thao tác
-                     * @param gender giá trị gender phục vụ thao tác
-                     * @param RETURN_GENERATED_KEYS giá trị RETURN_GENERATED_KEYS phục vụ thao tác
-                     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                     */
                     INSERT INTO customers (name, phone, email, birthday, gender, address)
                     VALUES (?, ?, ?, ?, ?, ?)
                     """, Statement.RETURN_GENERATED_KEYS);

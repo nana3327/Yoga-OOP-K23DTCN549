@@ -102,13 +102,6 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
     @Override
     public boolean hasActiveRegistration(long customerId, long classId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc và tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param customerId giá trị customerId phục vụ thao tác
-                 * @param classId giá trị classId phục vụ thao tác
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM registrations
                     WHERE customer_id = ? AND class_id = ? AND status IN ('PENDING','CONFIRMED')
                       AND deleted_at IS NULL)

@@ -52,7 +52,7 @@ public class JdbcTeacherDaoImpl implements TeacherDao {
     public List<Teacher> search(String keyword) {
         String term = keyword == null ? "" : keyword.trim();
         String like = "%" + term + "%";
-        return jdbcTemplate.query("SELECT " + COLUMNS + """
+        return jdbcTemplate.query("SELECT " + COLUMNS + " " + """
                 FROM teachers
                 WHERE deleted_at IS NULL
                   AND (? = '' OR name LIKE ? OR email LIKE ? OR phone LIKE ?)
@@ -66,7 +66,7 @@ public class JdbcTeacherDaoImpl implements TeacherDao {
      */
     @Override
     public List<Teacher> findPublicProfiles() {
-        return jdbcTemplate.query("SELECT " + COLUMNS + """
+        return jdbcTemplate.query("SELECT " + COLUMNS + " " + """
                 FROM teachers
                 WHERE deleted_at IS NULL AND status = 'ACTIVE'
                 ORDER BY name
@@ -95,24 +95,11 @@ public class JdbcTeacherDaoImpl implements TeacherDao {
     public boolean existsEmail(String email, Long exceptId) {
         if (exceptId == null) {
             return jdbcTemplate.queryForObject("""
-                    /**
-                     * Kiểm tra ràng buộc JdbcTeacherDaoImpl tương ứng với điều kiện được cung cấp.
-                     * @param class giá trị class phục vụ thao tác
-                     * @param email email cần kiểm tra hoặc lưu
-                     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                     */
                     SELECT EXISTS(SELECT 1 FROM teachers
                         WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL)
                     """, Boolean.class, email);
         }
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcTeacherDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param email email cần kiểm tra hoặc lưu
-                 * @param exceptId mã hồ sơ được loại trừ khi kiểm tra trùng
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM teachers
                     WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL AND id <> ?)
                 """, Boolean.class, email, exceptId);
@@ -127,14 +114,6 @@ public class JdbcTeacherDaoImpl implements TeacherDao {
     @Override
     public boolean existsPhone(String phone, Long exceptId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcTeacherDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param phone số điện thoại cần kiểm tra hoặc lưu
-                 * @param exceptId mã hồ sơ được loại trừ khi kiểm tra trùng
-                 * @param exceptId mã hồ sơ được loại trừ khi kiểm tra trùng
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM teachers
                     WHERE phone = ? AND deleted_at IS NULL AND (? IS NULL OR id <> ?))
                 """, Boolean.class, phone, exceptId, exceptId);
@@ -148,12 +127,6 @@ public class JdbcTeacherDaoImpl implements TeacherDao {
     @Override
     public boolean hasCurrentClasses(long teacherId) {
         return jdbcTemplate.queryForObject("""
-                /**
-                 * Kiểm tra ràng buộc JdbcTeacherDaoImpl tương ứng với điều kiện được cung cấp.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param teacherId mã giảng viên
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT EXISTS(SELECT 1 FROM classes
                     WHERE teacher_id = ? AND deleted_at IS NULL AND end_date >= CURRENT_DATE)
                 """, Boolean.class, teacherId);

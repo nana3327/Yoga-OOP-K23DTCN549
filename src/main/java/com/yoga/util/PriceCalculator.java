@@ -1,11 +1,15 @@
 package com.yoga.util;
 
+import org.springframework.stereotype.Component;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
  * Quy tắc giá gói đăng ký nhất quán cho các luồng admin và học viên.
+ * Spring quản lý lớp dưới dạng bean stateless để các service sử dụng qua constructor injection.
  */
+@Component
 public final class PriceCalculator {
     /**
      * @param monthlyPrice giá một tháng

@@ -65,8 +65,8 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_customer (customer_id),
   UNIQUE KEY uq_users_teacher (teacher_id),
-  CONSTRAINT fk_users_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE SET NULL,
-  CONSTRAINT fk_users_teacher FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE SET NULL,
+  CONSTRAINT fk_users_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_users_teacher FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE RESTRICT,
   CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'TEACHER', 'CUSTOMER')),
   CONSTRAINT chk_users_one_profile CHECK (customer_id IS NULL OR teacher_id IS NULL)
 ) ENGINE=InnoDB;

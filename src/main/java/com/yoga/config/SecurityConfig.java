@@ -84,6 +84,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
+                        .loginProcessingUrl("/login")
                         .usernameParameter("identifier")
                         .passwordParameter("password")
                         .successHandler(roleRedirectHandler)

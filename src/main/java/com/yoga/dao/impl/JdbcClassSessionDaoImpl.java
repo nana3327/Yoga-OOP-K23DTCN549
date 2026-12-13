@@ -93,12 +93,6 @@ public class JdbcClassSessionDaoImpl implements ClassSessionDao {
     @Override
     public long completedMinutes(long teacherId) {
         Long minutes = jdbcTemplate.queryForObject("""
-                /**
-                 * Thực hiện thao tác COALESCE trong phạm vi trách nhiệm của JdbcClassSessionDaoImpl.
-                 * @param class giá trị class phục vụ thao tác
-                 * @param teacherId mã giảng viên
-                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
-                 */
                 SELECT COALESCE(SUM(TIMESTAMPDIFF(MINUTE, starts_at, ends_at)), 0)
                 FROM class_sessions WHERE teacher_id = ? AND status = 'COMPLETED'
                 """, Long.class, teacherId);
