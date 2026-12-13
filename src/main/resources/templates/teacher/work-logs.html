@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chấm công | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="public-page"><div th:replace="~{fragments/site-nav :: header}"></div><main class="simple-page">
+    <a class="back-home" th:href="@{/teacher/dashboard}">← Trở về dashboard</a><span class="eyebrow">GIỜ DẠY & CHẤM CÔNG</span><h1>Đề nghị xác nhận<br><em>giờ giảng dạy</em></h1>
+    <p>Chỉ có thể gửi chấm công cho buổi đã hoàn thành. Khoản công được tính theo đơn giá hiện hành và cần quản trị viên duyệt.</p>
+    <div class="flash alert-success" th:if="${success}" th:text="${success}"></div><div class="flash alert-error" th:if="${error}" th:text="${error}"></div>
+    <section class="table-panel"><div class="table-scroll"><table><thead><tr><th>BUỔI HỌC</th><th>THỜI GIAN LỊCH</th><th>TRẠNG THÁI</th><th>ĐỀ NGHỊ CHẤM CÔNG</th></tr></thead><tbody>
+        <tr th:each="session : ${dashboard.sessions}"><td th:text="${'Lớp #' + session.classId + ' · Buổi #' + session.id}">Buổi học</td>
+            <td th:text="${#temporals.format(session.startsAt, 'dd/MM/yyyy HH:mm') + ' – ' + #temporals.format(session.endsAt, 'HH:mm')}">Thời gian</td><td th:text="${session.status}">Trạng thái</td>
+            <td th:with="existing=${dashboard.workLogs.?[sessionId == session.id]}">
+                <form th:if="${session.status.name() == 'COMPLETED' and existing.isEmpty()}" th:action="@{/teacher/work-logs/sessions/{id}(id=${session.id})}" method="post">
+                    <input type="hidden" name="sessionId" th:value="${session.id}">
+                    <label>Bắt đầu<input type="datetime-local" name="actualStart" th:value="${#temporals.format(session.startsAt, 'yyyy-MM-dd''T''HH:mm')}" required></label>
+                    <label>Kết thúc<input type="datetime-local" name="actualEnd" th:value="${#temporals.format(session.endsAt, 'yyyy-MM-dd''T''HH:mm')}" required></label>
+                    <input name="note" maxlength="255" placeholder="Ghi chú (không bắt buộc)">
+                    <button class="button button-primary" type="submit">Gửi chấm công</button>
+                </form>
+                <span th:if="${!existing.isEmpty()}" th:text="${existing[0].status}">Đã gửi</span>
+                <span th:if="${session.status.name() != 'COMPLETED' and existing.isEmpty()}" class="muted">Chỉ gửi được sau khi hoàn thành buổi</span>
+            </td></tr>
+        <tr th:if="${dashboard.sessions.isEmpty()}"><td colspan="4" class="empty-state">Chưa có buổi dạy nào.</td></tr>
+    </tbody></table></div></section>
+    <a class="button button-outline" th:href="@{/teacher/payrolls}">Xem bảng lương →</a>
+</main></body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="site-header" th:fragment="header">
+    <a class="brand" th:href="@{/}"><span class="brand-mark">Y</span><span>vita<span class="brand-light"> yoga</span></span></a>
+    <nav class="site-links" aria-label="Điều hướng chính">
+        <a th:href="@{/}">Trang chủ</a>
+        <a th:href="@{/about}">Giới thiệu</a>
+        <a th:href="@{/teachers}">Giảng viên</a>
+        <a th:href="@{/classes}">Lớp học</a>
+    </nav>
+    <div class="header-actions">
+        <a class="button button-outline" th:href="@{/login}" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+        <a class="button button-primary" th:href="@{/register}" sec:authorize="!isAuthenticated()">Bắt đầu tập</a>
+        <a class="button button-outline" th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+        <a class="button button-outline" th:href="@{/teacher/dashboard}" sec:authorize="hasRole('TEACHER')">Khu vực giảng viên</a>
+        <a class="button button-outline" th:href="@{/teacher/work-logs}" sec:authorize="hasRole('TEACHER')">Chấm công</a>
+        <a class="button button-outline" th:href="@{/teacher/payrolls}" sec:authorize="hasRole('TEACHER')">Bảng lương</a>
+        <a class="button button-outline" th:href="@{/customer/dashboard}" sec:authorize="hasRole('CUSTOMER')">Tài khoản</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+            <button class="button button-quiet" type="submit">Đăng xuất</button>
+        </form>
+    </div>
+</header>
+
+<aside class="admin-sidebar" th:fragment="adminSidebar">
+    <a class="sidebar-brand" th:href="@{/admin/dashboard}"><span class="brand-mark">Y</span><span>vita yoga</span></a>
+    <div class="sidebar-label">KHÔNG GIAN QUẢN TRỊ</div>
+    <a class="sidebar-link" th:href="@{/admin/dashboard}"><span>◫</span> Tổng quan</a>
+    <a class="sidebar-link" th:href="@{/admin/teachers}"><span>✦</span> Giảng viên</a>
+    <a class="sidebar-link" th:href="@{/admin/classes}"><span>▦</span> Lớp học & lịch</a>
+    <a class="sidebar-link" th:href="@{/admin/registrations}"><span>◷</span> Đăng ký học</a>
+    <a class="sidebar-link" th:href="@{/admin/customers}"><span>◎</span> Học viên</a>
+    <a class="sidebar-link" th:href="@{/admin/work-logs}"><span>◷</span> Duyệt chấm công</a>
+    <a class="sidebar-link" th:href="@{/admin/payrolls}"><span>₫</span> Bảng lương</a>
+    <div class="sidebar-bottom">
+        <div class="sidebar-avatar" sec:authentication="name">A</div>
+        <div><strong sec:authentication="name">Quản trị viên</strong><small>Quản trị hệ thống</small></div>
+        <form th:action="@{/logout}" method="post"><button type="submit" class="icon-button" aria-label="Đăng xuất">↗</button></form>
+    </div>
+</aside>
+</body>
+</html>

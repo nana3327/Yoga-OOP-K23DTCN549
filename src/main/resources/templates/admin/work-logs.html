@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Duyệt chấm công | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="admin-page"><div th:replace="~{fragments/site-nav :: adminSidebar}"></div>
+<main class="admin-main">
+    <header class="admin-topbar"><div><span class="breadcrumb"><a th:href="@{/admin/dashboard}">Không gian quản trị</a> <b>/</b> Chấm công</span><h1>Duyệt giờ dạy</h1><p class="muted">Xác nhận thời gian thực tế trước khi tổng hợp lương.</p></div></header>
+    <div class="flash alert-success" th:if="${success}" th:text="${success}"></div><div class="flash alert-error" th:if="${error}" th:text="${error}"></div>
+    <section class="table-panel"><div class="table-panel-heading"><div><span class="eyebrow">CHỜ XỬ LÝ</span><h2>Đề nghị chấm công <span class="count-pill" th:text="${workLogs.size()}">0</span></h2></div></div>
+        <div class="table-scroll"><table><thead><tr><th>GIẢNG VIÊN</th><th>BUỔI HỌC</th><th>THỜI GIAN THỰC TẾ</th><th>ĐƠN GIÁ/ GIỜ</th><th>GHI CHÚ</th><th>THAO TÁC</th></tr></thead><tbody>
+        <tr th:each="log : ${workLogs}"><td th:text="${'Giảng viên #' + log.teacherId}">Giảng viên</td><td th:text="${'Buổi #' + log.sessionId}">Buổi</td>
+            <td th:text="${#temporals.format(log.actualStart, 'dd/MM/yyyy HH:mm') + ' – ' + #temporals.format(log.actualEnd, 'HH:mm')}">Thời gian</td>
+            <td th:text="${#numbers.formatDecimal(log.hourlyRateSnapshot, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</td><td th:text="${log.note} ?: '—'">Ghi chú</td>
+            <td><div class="row-actions"><form th:action="@{/admin/work-logs/{id}/approve(id=${log.id})}" method="post"><button class="button button-primary" type="submit">Duyệt</button></form>
+                <form th:action="@{/admin/work-logs/{id}/reject(id=${log.id})}" method="post"><button class="button button-outline" type="submit">Từ chối</button></form></div></td></tr>
+        <tr th:if="${workLogs.isEmpty()}"><td colspan="6" class="empty-state">Không có đề nghị chấm công chờ duyệt.</td></tr></tbody></table></div>
+    </section>
+</main></body></html>

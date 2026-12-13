@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${yogaClass.name + ' | Vita Yoga'}">Lớp học | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="public-page"><div th:replace="~{fragments/site-nav :: header}"></div>
+<main class="simple-page class-detail-page">
+    <a class="back-home" th:href="@{/classes}">← Tất cả lớp học</a><span class="eyebrow class-eyebrow">LỚP HỌC VITA YOGA</span>
+    <h1 th:text="${yogaClass.name}">Tên lớp</h1><p th:text="${yogaClass.description}">Mô tả lớp</p>
+    <div class="detail-facts">
+        <div><small>NGÀY HỌC</small><strong th:text="${yogaClass.weekdays}">Thứ 2, 4</strong></div>
+        <div><small>THỜI GIAN</small><strong th:text="${yogaClass.startTime + ' – ' + yogaClass.endTime}">07:00 – 08:00</strong></div>
+        <div><small>ĐỊA ĐIỂM</small><strong th:text="${yogaClass.location}">Phòng Sen</strong></div>
+        <div><small>HỌC PHÍ / THÁNG</small><strong th:text="${#numbers.formatDecimal(yogaClass.monthlyPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">450.000 ₫</strong></div>
+        <div><small>THỜI HẠN</small><strong th:text="${#temporals.format(yogaClass.startDate, 'dd/MM/yyyy') + ' – ' + #temporals.format(yogaClass.endDate, 'dd/MM/yyyy')}">Ngày</strong></div>
+        <div><small>SỈ SỐ</small><strong th:text="${yogaClass.availableSlots + ' / ' + yogaClass.capacity + ' chỗ trống'}">12 chỗ</strong></div>
+    </div>
+    <div class="flash alert-success" th:if="${success}" th:text="${success}"></div><div class="flash alert-error" th:if="${error}" th:text="${error}"></div>
+    <form sec:authorize="hasRole('CUSTOMER')" th:action="@{/customer/registrations}" method="post" class="form-panel" style="padding:20px">
+        <input type="hidden" name="classId" th:value="${yogaClass.id}">
+        <label>Gói học
+            <select name="packageMonths" required>
+                <option value="1">1 tháng</option><option value="3">3 tháng · giảm 5%</option>
+                <option value="6">6 tháng · giảm 10%</option><option value="12">12 tháng · giảm 20%</option>
+            </select>
+        </label>
+        <button class="button button-primary button-large" type="submit">Gửi yêu cầu đăng ký <span>↗</span></button>
+    </form>
+    <div sec:authorize="!isAuthenticated()"><a class="button button-primary button-large" th:href="@{/register}">Tạo tài khoản để đăng ký <span>↗</span></a><p class="muted" style="margin-top:14px">Đã có tài khoản? <a th:href="@{/login}"><strong>Đăng nhập</strong></a> rồi quay lại lớp học này.</p></div>
+    <p class="muted" sec:authorize="isAuthenticated() and !hasRole('CUSTOMER')">Tài khoản hiện tại không có quyền đăng ký lớp học.</p>
+    <section class="customer-section">
+        <div class="section-heading"><div><span class="eyebrow">TRẢI NGHIỆM HỌC VIÊN</span><h2>Đánh giá lớp học</h2></div></div>
+        <form sec:authorize="hasRole('CUSTOMER')" th:action="@{/customer/reviews}" method="post" class="form-panel" style="padding:20px">
+            <input type="hidden" name="classId" th:value="${yogaClass.id}">
+            <label>Điểm đánh giá<select name="rating" required><option value="5">5 - Xuất sắc</option><option value="4">4 - Tốt</option><option value="3">3 - Bình thường</option><option value="2">2 - Cần cải thiện</option><option value="1">1 - Chưa hài lòng</option></select></label>
+            <label>Nhận xét<textarea name="comment" maxlength="2000" rows="3" placeholder="Chia sẻ trải nghiệm của bạn"></textarea></label>
+            <button class="button button-outline" type="submit">Gửi đánh giá</button>
+        </form>
+        <div class="review-list"><article class="review-card" th:each="review : ${reviews}">
+            <div class="review-rating" th:text="${'★'.repeat(review.rating)}">★★★★★</div>
+            <p th:text="${review.comment} ?: 'Học viên không để lại bình luận.'">Nhận xét</p>
+            <small th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy')}">Ngày đánh giá</small>
+        </article><p class="empty-state" th:if="${reviews.isEmpty()}">Chưa có đánh giá cho lớp học này.</p></div>
+    </section>
+</main>
+<footer class="site-footer"><a class="brand" th:href="@{/}"><span class="brand-mark">Y</span><span>vita<span class="brand-light"> yoga</span></span></a><span>© 2026 Vita Yoga Studio</span><a th:href="@{/about}">Về chúng tôi</a></footer></body></html>

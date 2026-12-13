@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bảng lương | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="admin-page"><div th:replace="~{fragments/site-nav :: adminSidebar}"></div>
+<main class="admin-main">
+    <header class="admin-topbar"><div><span class="breadcrumb"><a th:href="@{/admin/dashboard}">Không gian quản trị</a> <b>/</b> Bảng lương</span><h1>Chấm công & tính lương</h1><p class="muted">Bảng lương được tổng hợp từ giờ công đã duyệt và chưa được tính kỳ trước.</p></div></header>
+    <div class="flash alert-success" th:if="${success}" th:text="${success}"></div><div class="flash alert-error" th:if="${error}" th:text="${error}"></div>
+    <section class="form-panel"><div class="table-panel-heading"><div><span class="eyebrow">TỔNG HỢP KỲ LƯƠNG</span><h2>Tạo bảng lương mới</h2></div></div>
+        <form class="form-grid" th:action="@{/admin/payrolls}" method="post" style="padding: 0 20px 20px">
+            <label>Giảng viên<select name="teacherId" required><option value="">-- Chọn giảng viên --</option><option th:each="teacher : ${teachers}" th:value="${teacher.id}" th:text="${teacher.fullName + ' · #' + teacher.id}"></option></select></label>
+            <label>Từ ngày<input type="date" name="start" th:value="${start}" required></label>
+            <label>Đến ngày<input type="date" name="end" th:value="${end}" required></label>
+            <div><button class="button button-primary" type="submit">Tổng hợp giờ công</button></div>
+        </form>
+    </section>
+    <section class="table-panel"><div class="table-panel-heading"><div><span class="eyebrow">LỊCH SỬ THANH TOÁN</span><h2>Các kỳ lương</h2></div></div>
+        <div class="table-scroll"><table><thead><tr><th>GIẢNG VIÊN</th><th>KỲ LƯƠNG</th><th>TỔNG GIỜ</th><th>TỔNG TIỀN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody>
+        <tr th:each="payroll : ${payrolls}"><td th:text="${'Giảng viên #' + payroll.teacherId}">Giảng viên</td>
+            <td th:text="${#temporals.format(payroll.periodStart, 'dd/MM/yyyy') + ' – ' + #temporals.format(payroll.periodEnd, 'dd/MM/yyyy')}">Kỳ</td>
+            <td th:text="${#numbers.formatDecimal(payroll.approvedMinutes / 60.0, 1, 1) + ' giờ'}">0 giờ</td>
+            <td th:text="${#numbers.formatDecimal(payroll.totalAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</td>
+            <td><span class="status-badge" th:classappend="${payroll.status == 'PAID' ? ' status-active' : ' status-pending'}" th:text="${payroll.status == 'PAID' ? 'Đã thanh toán' : 'Chờ thanh toán'}">Trạng thái</span></td>
+            <td><form th:if="${payroll.status == 'APPROVED'}" th:action="@{/admin/payrolls/{id}/paid(id=${payroll.id})}" method="post"><button class="button button-primary" type="submit">Đã thanh toán</button></form><span th:if="${payroll.status == 'PAID'}" class="muted">Hoàn tất</span></td></tr>
+        <tr th:if="${payrolls.isEmpty()}"><td colspan="6" class="empty-state">Chưa có kỳ lương nào được tổng hợp.</td></tr></tbody></table></div>
+    </section>
+</main></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vita Yoga | Tìm lại nhịp an yên</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="public-page">
+<div th:replace="~{fragments/site-nav :: header}"></div>
+<main>
+    <section class="hero">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-line"></span> CHUYỂN ĐỘNG · HÍT THỞ · AN YÊN</span>
+            <h1>Tìm lại nhịp<br><em>an yên</em> bên trong.</h1>
+            <p>Một không gian dịu lành để bạn lắng nghe cơ thể, nuôi dưỡng sức mạnh và tìm thấy sự cân bằng mỗi ngày.</p>
+            <div class="hero-actions"><a class="button button-primary button-large" th:href="@{/classes}">Khám phá lớp học <span>↗</span></a><a class="text-link" th:href="@{/about}">Câu chuyện của chúng tôi <span>→</span></a></div>
+            <div class="hero-proof"><div class="proof-avatars"><span th:each="teacher : ${teachers}" th:text="${#strings.substring(teacher.fullName, 0, 1)}">V</span></div><div><strong th:text="${teachers.size()}">0</strong><small>giảng viên đang đồng hành</small></div><div class="proof-rating"><strong>Vita Yoga</strong><small>HÍT THỞ · SỐNG LÀNH</small></div></div>
+        </div>
+        <div class="hero-art" role="img" aria-label="Minh họa người tập yoga giữa khung cảnh thiên nhiên">
+            <div class="sun-disc"></div><div class="leaf leaf-one"></div><div class="leaf leaf-two"></div>
+            <div class="art-caption"><span class="caption-dot"></span><span>Không gian dành riêng cho bạn</span><span class="caption-arrow">↗</span></div>
+            <div class="art-stamp"><span>THỞ SÂU</span><b>✳</b><span>SỐNG LÀNH</span></div>
+        </div>
+    </section>
+    <section class="section section-intro">
+        <div><span class="eyebrow">VITA YOGA STUDIO</span><h2>Cơ thể bạn xứng đáng<br>được <em>chăm sóc</em>.</h2></div>
+        <p>Chúng tôi tin rằng yoga không phải là sự hoàn hảo của tư thế, mà là hành trình trở về với chính mình. Bắt đầu từ hôm nay, theo cách của bạn.</p>
+    </section>
+    <section class="section class-preview">
+        <div class="section-heading"><div><span class="eyebrow">LỰA CHỌN CỦA BẠN</span><h2>Không gian để <em>lớn lên</em></h2></div><a class="text-link" th:href="@{/classes}">Xem tất cả lớp học <span>→</span></a></div>
+        <div class="feature-grid">
+            <article class="feature-card" th:each="yogaClass,iter : ${classes}" th:classappend="${iter.index == 1 ? ' feature-card-dark' : ''}">
+                <span class="feature-index" th:text="${#numbers.formatInteger(iter.count, 2)}">01</span>
+                <div class="feature-icon">◌</div><h3 th:text="${yogaClass.name}">Tên lớp</h3>
+                <p th:text="${yogaClass.description}">Mô tả lớp học</p>
+                <span class="feature-meta" th:text="${yogaClass.location + ' · Còn ' + yogaClass.availableSlots + ' chỗ'}">Phòng · Còn chỗ</span>
+            </article>
+            <p class="empty-state" th:if="${classes.isEmpty()}">Chưa có lớp học đang mở. Vui lòng quay lại sau.</p>
+        </div>
+    </section>
+    <section class="section teacher-preview" th:if="${!teachers.isEmpty()}">
+        <div class="section-heading"><div><span class="eyebrow">NGƯỜI ĐỒNG HÀNH</span><h2>Được dẫn dắt bởi <em>trái tim</em></h2></div><a class="text-link" th:href="@{/teachers}">Gặp đội ngũ Vita <span>→</span></a></div>
+        <div class="teacher-cards"><article class="teacher-card" th:each="teacher : ${teachers}"><div class="teacher-initial" th:text="${#strings.substring(teacher.fullName, 0, 1)}">V</div><h3 th:text="${teacher.fullName}">Tên giảng viên</h3><p th:text="${teacher.specialty}">Chuyên môn</p></article></div>
+    </section>
+    <section class="closing-cta"><span class="eyebrow">HÀNH TRÌNH BẮT ĐẦU TỪ ĐÂY</span><h2>Chậm lại một chút.<br><em>Lắng nghe nhiều hơn.</em></h2><a class="button button-light button-large" th:href="@{/register}">Bắt đầu thực hành <span>↗</span></a></section>
+</main>
+<footer class="site-footer"><a class="brand" th:href="@{/}"><span class="brand-mark">Y</span><span>vita<span class="brand-light"> yoga</span></span></a><span>© 2026 Vita Yoga Studio · Hít thở và sống lành.</span><a th:href="@{/about}">Liên hệ & giới thiệu</a></footer>
+</body>
+</html>

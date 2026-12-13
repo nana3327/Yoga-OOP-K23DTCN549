@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bảng lương | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="public-page"><div th:replace="~{fragments/site-nav :: header}"></div><main class="simple-page">
+    <a class="back-home" th:href="@{/teacher/dashboard}">← Trở về dashboard</a><span class="eyebrow">THU NHẬP GIẢNG DẠY</span><h1>Bảng lương<br><em>các kỳ đã tổng hợp</em></h1>
+    <p>Thông tin chỉ bao gồm các kỳ được tổng hợp từ giờ công đã duyệt.</p>
+    <section class="table-panel"><div class="table-scroll"><table><thead><tr><th>KỲ LƯƠNG</th><th>TỔNG GIỜ ĐƯỢC DUYỆT</th><th>TỔNG TIỀN</th><th>TRẠNG THÁI</th></tr></thead><tbody>
+        <tr th:each="payroll : ${dashboard.payrolls}">
+            <td th:text="${#temporals.format(payroll.periodStart, 'dd/MM/yyyy') + ' – ' + #temporals.format(payroll.periodEnd, 'dd/MM/yyyy')}">Kỳ lương</td>
+            <td th:text="${#numbers.formatDecimal(payroll.approvedMinutes / 60.0, 1, 1) + ' giờ'}">0 giờ</td>
+            <td th:text="${#numbers.formatDecimal(payroll.totalAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">0 ₫</td>
+            <td th:text="${payroll.status == 'PAID' ? 'Đã thanh toán' : 'Đang chờ thanh toán'}">Trạng thái</td>
+        </tr><tr th:if="${dashboard.payrolls.isEmpty()}"><td colspan="4" class="empty-state">Chưa có bảng lương. Hãy gửi chấm công sau khi hoàn thành buổi dạy.</td></tr>
+    </tbody></table></div></section>
+    <a class="button button-outline" th:href="@{/teacher/work-logs}">Quản lý chấm công →</a>
+</main></body></html>
