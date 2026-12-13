@@ -14,10 +14,19 @@ import java.util.List;
 public class JdbcAttendanceDaoImpl implements AttendanceDao {
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Khởi tạo JdbcAttendanceDaoImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param jdbcTemplate giá trị jdbcTemplate phục vụ thao tác
+     */
     public JdbcAttendanceDaoImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Truy vấn dữ liệu JdbcAttendanceDaoImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param sessionId mã buổi học
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public List<AttendanceRosterRow> findRosterForSession(long sessionId) {
         return jdbcTemplate.query("""
@@ -35,6 +44,11 @@ public class JdbcAttendanceDaoImpl implements AttendanceDao {
                 rs.getString("status"), rs.getString("note")), sessionId);
     }
 
+    /**
+     * Truy vấn dữ liệu JdbcAttendanceDaoImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param customerId giá trị customerId phục vụ thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public List<AttendanceHistory> findHistoryForCustomer(long customerId) {
         return jdbcTemplate.query("""
@@ -50,10 +64,30 @@ public class JdbcAttendanceDaoImpl implements AttendanceDao {
                 rs.getString("note")), customerId);
     }
 
+    /**
+     * Thực hiện thao tác upsert trong phạm vi trách nhiệm của JdbcAttendanceDaoImpl.
+     * @param registrationId mã đăng ký lớp
+     * @param sessionId mã buổi học
+     * @param status trạng thái nghiệp vụ cần áp dụng
+     * @param note ghi chú nghiệp vụ, có thể để trống
+     * @param markedBy giá trị markedBy phục vụ thao tác
+     */
     @Override
     public void upsert(long registrationId, long sessionId, AttendanceStatus status,
                        String note, long markedBy) {
         jdbcTemplate.update("""
+                /**
+                 * Thực hiện thao tác attendances trong phạm vi trách nhiệm của JdbcAttendanceDaoImpl.
+                 * @param registration_id giá trị registration_id phục vụ thao tác
+                 * @param session_id giá trị session_id phục vụ thao tác
+                 * @param status trạng thái nghiệp vụ cần áp dụng
+                 * @param note ghi chú nghiệp vụ, có thể để trống
+                 * @param registrationId mã đăng ký lớp
+                 * @param sessionId mã buổi học
+                 * @param note ghi chú nghiệp vụ, có thể để trống
+                 * @param markedBy giá trị markedBy phục vụ thao tác
+                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+                 */
                 INSERT INTO attendances (registration_id, session_id, status, note, marked_by)
                 VALUES (?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note),

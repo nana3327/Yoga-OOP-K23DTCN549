@@ -24,12 +24,23 @@ public class CustomerServiceImpl implements CustomerService {
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Khởi tạo CustomerServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param customerDao giá trị customerDao phục vụ thao tác
+     * @param userDao giá trị userDao phục vụ thao tác
+     * @param passwordEncoder giá trị passwordEncoder phục vụ thao tác
+     */
     public CustomerServiceImpl(CustomerDao customerDao, UserDao userDao, PasswordEncoder passwordEncoder) {
         this.customerDao = customerDao;
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
     }
 
+    /**
+     * Tạo mới dữ liệu CustomerServiceImpl sau khi kiểm tra các điều kiện đầu vào.
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     * @return mã định danh hoặc giá trị số đã tính được
+     */
     @Override
     @Transactional
     public long register(CustomerRegistrationForm form) {
@@ -53,6 +64,11 @@ public class CustomerServiceImpl implements CustomerService {
         return customerId;
     }
 
+    /**
+     * Truy vấn dữ liệu CustomerServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param keyword từ khóa tìm kiếm, có thể rỗng
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
@@ -60,6 +76,11 @@ public class CustomerServiceImpl implements CustomerService {
         return customerDao.search(keyword);
     }
 
+    /**
+     * Truy vấn dữ liệu CustomerServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param id mã định danh của đối tượng
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
@@ -68,6 +89,11 @@ public class CustomerServiceImpl implements CustomerService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hồ sơ học viên."));
     }
 
+    /**
+     * Cập nhật dữ liệu CustomerServiceImpl và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -90,6 +116,10 @@ public class CustomerServiceImpl implements CustomerService {
         userDao.updateCustomerAccountEmail(id, email);
     }
 
+    /**
+     * Loại bỏ dữ liệu CustomerServiceImpl theo chính sách xóa được tầng nghiệp vụ quy định.
+     * @param id mã định danh của đối tượng
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -101,6 +131,12 @@ public class CustomerServiceImpl implements CustomerService {
         userDao.setCustomerAccountActive(id, false);
     }
 
+    /**
+     * Thực hiện thao tác idEquals trong phạm vi trách nhiệm của CustomerServiceImpl.
+     * @param actual giá trị actual phục vụ thao tác
+     * @param expected giá trị expected phục vụ thao tác
+     * @return true nếu điều kiện được thỏa mãn; ngược lại false
+     */
     private static boolean idEquals(Long actual, long expected) {
         return actual != null && actual == expected;
     }

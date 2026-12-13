@@ -18,10 +18,23 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TeacherWorkLogController {
     private final TeacherWorkLogService workLogService;
 
+    /**
+     * Khởi tạo TeacherWorkLogController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param workLogService giá trị workLogService phục vụ thao tác
+     */
     public TeacherWorkLogController(TeacherWorkLogService workLogService) {
         this.workLogService = workLogService;
     }
 
+    /**
+     * Tiếp nhận đề nghị chấm công, kiểm tra buổi thuộc phân công và thời gian thực tế hợp lệ.
+     * @param sessionId mã buổi học
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     * @param errors kết quả validation của biểu mẫu
+     * @param authentication thông tin người dùng đã xác thực
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/sessions/{sessionId}")
     public String submit(@PathVariable long sessionId, @Valid TeacherWorkLogForm form,
                          BindingResult errors, Authentication authentication,

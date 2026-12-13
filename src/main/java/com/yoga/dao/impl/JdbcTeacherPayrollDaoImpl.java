@@ -17,10 +17,23 @@ import java.util.Optional;
 public class JdbcTeacherPayrollDaoImpl implements TeacherPayrollDao {
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Khởi tạo JdbcTeacherPayrollDaoImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param jdbcTemplate giá trị jdbcTemplate phục vụ thao tác
+     */
     public JdbcTeacherPayrollDaoImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Tạo mới dữ liệu JdbcTeacherPayrollDaoImpl sau khi kiểm tra các điều kiện đầu vào.
+     * @param teacherId mã giảng viên
+     * @param start ngày hoặc thời điểm bắt đầu
+     * @param end ngày hoặc thời điểm kết thúc
+     * @param minutes giá trị minutes phục vụ thao tác
+     * @param amount giá trị amount phục vụ thao tác
+     * @return mã định danh hoặc giá trị số đã tính được
+     */
     @Override
     public long insert(long teacherId, java.time.LocalDate start, java.time.LocalDate end,
                        int minutes, BigDecimal amount) {
@@ -42,6 +55,11 @@ public class JdbcTeacherPayrollDaoImpl implements TeacherPayrollDao {
         return keyHolder.getKey().longValue();
     }
 
+    /**
+     * Truy vấn dữ liệu JdbcTeacherPayrollDaoImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param teacherId mã giảng viên
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public List<TeacherPayroll> findAll(Long teacherId) {
         String sql = """
@@ -55,6 +73,11 @@ public class JdbcTeacherPayrollDaoImpl implements TeacherPayrollDao {
         return teacherId == null ? jdbcTemplate.query(sql, mapper) : jdbcTemplate.query(sql, mapper, teacherId);
     }
 
+    /**
+     * Truy vấn dữ liệu JdbcTeacherPayrollDaoImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param id mã định danh của đối tượng
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public Optional<TeacherPayroll> findById(long id) {
         return jdbcTemplate.query("""
@@ -66,6 +89,10 @@ public class JdbcTeacherPayrollDaoImpl implements TeacherPayrollDao {
                 id).stream().findFirst();
     }
 
+    /**
+     * Ghi nhận bảng lương đã thanh toán và đồng bộ trạng thái các bản ghi công liên quan.
+     * @param id mã định danh của đối tượng
+     */
     @Override
     public void markPaid(long id) {
         int changed = jdbcTemplate.update("""

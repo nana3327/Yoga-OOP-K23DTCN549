@@ -31,10 +31,20 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Thực hiện thao tác JdbcRegistrationDaoImpl trong phạm vi trách nhiệm của và.
+     * @param jdbcTemplate giá trị jdbcTemplate phục vụ thao tác
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     public JdbcRegistrationDaoImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Truy vấn dữ liệu và theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param customerId giá trị customerId phục vụ thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public List<Registration> findAll(Long customerId) {
         String sql = "SELECT " + COLUMNS + " FROM registrations WHERE deleted_at IS NULL"
@@ -44,6 +54,11 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
                 : jdbcTemplate.query(sql, REGISTRATION_ROW_MAPPER, customerId);
     }
 
+    /**
+     * Truy vấn dữ liệu và theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param customerId giá trị customerId phục vụ thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public List<RegistrationSummary> findSummaries(Long customerId) {
         String sql = """
@@ -66,6 +81,11 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
                 : jdbcTemplate.query(sql, mapper, customerId);
     }
 
+    /**
+     * Truy vấn dữ liệu và theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param id mã định danh của đối tượng
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     public Optional<Registration> findById(long id) {
         return jdbcTemplate.query("SELECT " + COLUMNS
@@ -73,15 +93,33 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
                 REGISTRATION_ROW_MAPPER, id).stream().findFirst();
     }
 
+    /**
+     * Kiểm tra ràng buộc và tương ứng với điều kiện được cung cấp.
+     * @param customerId giá trị customerId phục vụ thao tác
+     * @param classId giá trị classId phục vụ thao tác
+     * @return true nếu điều kiện được thỏa mãn; ngược lại false
+     */
     @Override
     public boolean hasActiveRegistration(long customerId, long classId) {
         return jdbcTemplate.queryForObject("""
+                /**
+                 * Kiểm tra ràng buộc và tương ứng với điều kiện được cung cấp.
+                 * @param class giá trị class phục vụ thao tác
+                 * @param customerId giá trị customerId phục vụ thao tác
+                 * @param classId giá trị classId phục vụ thao tác
+                 * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+                 */
                 SELECT EXISTS(SELECT 1 FROM registrations
                     WHERE customer_id = ? AND class_id = ? AND status IN ('PENDING','CONFIRMED')
                       AND deleted_at IS NULL)
                 """, Boolean.class, customerId, classId);
     }
 
+    /**
+     * Tạo mới dữ liệu và sau khi kiểm tra các điều kiện đầu vào.
+     * @param registration giá trị registration phục vụ thao tác
+     * @return mã định danh hoặc giá trị số đã tính được
+     */
     @Override
     public long insert(Registration registration) {
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -103,6 +141,11 @@ public class JdbcRegistrationDaoImpl implements RegistrationDao {
         return keyHolder.getKey().longValue();
     }
 
+    /**
+     * Cập nhật dữ liệu và và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param status trạng thái nghiệp vụ cần áp dụng
+     */
     @Override
     public void updateStatus(long id, RegistrationStatus status) {
         int changed = jdbcTemplate.update("""

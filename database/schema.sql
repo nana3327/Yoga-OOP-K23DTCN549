@@ -1,8 +1,10 @@
+-- Khởi tạo schema UTF-8 cho toàn bộ dữ liệu nghiệp vụ của hệ thống Yoga Vita.
 CREATE DATABASE IF NOT EXISTS yoga_oop
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
 USE yoga_oop;
 
+-- Hồ sơ học viên; deleted_at hỗ trợ xóa mềm và các khóa duy nhất chống trùng liên hệ.
 CREATE TABLE IF NOT EXISTS customers (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
@@ -22,6 +24,7 @@ CREATE TABLE IF NOT EXISTS customers (
   CONSTRAINT chk_customers_gender CHECK (gender IN ('male', 'female', 'other'))
 ) ENGINE=InnoDB;
 
+-- Hồ sơ giảng viên của CN05; trạng thái công tác tách biệt với trạng thái tài khoản đăng nhập.
 CREATE TABLE IF NOT EXISTS teachers (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(100) NOT NULL,
@@ -44,6 +47,7 @@ CREATE TABLE IF NOT EXISTS teachers (
   CONSTRAINT chk_teachers_status CHECK (status IN ('ACTIVE', 'ON_LEAVE', 'INACTIVE'))
 ) ENGINE=InnoDB;
 
+-- Tài khoản xác thực; mỗi tài khoản chỉ liên kết tối đa một hồ sơ học viên hoặc giảng viên.
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   username VARCHAR(100) NOT NULL,
@@ -67,6 +71,7 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT chk_users_one_profile CHECK (customer_id IS NULL OR teacher_id IS NULL)
 ) ENGINE=InnoDB;
 
+-- Lớp Yoga và phân công giảng viên; khóa ngoại RESTRICT bảo vệ lịch sử nghiệp vụ.
 CREATE TABLE IF NOT EXISTS classes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   teacher_id BIGINT UNSIGNED NOT NULL,
@@ -93,6 +98,7 @@ CREATE TABLE IF NOT EXISTS classes (
   CONSTRAINT chk_classes_time CHECK (end_time > start_time)
 ) ENGINE=InnoDB;
 
+-- Đăng ký lớp của học viên; chỉ bản ghi chưa xóa mới được các DAO nghiệp vụ sử dụng.
 CREATE TABLE IF NOT EXISTS registrations (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_id BIGINT UNSIGNED NOT NULL,
@@ -116,6 +122,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   CONSTRAINT chk_registrations_status CHECK (status IN ('PENDING', 'CONFIRMED', 'CANCELLED'))
 ) ENGINE=InnoDB;
 
+-- Buổi học cụ thể sinh từ lịch lớp; teacher_id là ảnh chụp phân công tại thời điểm tạo.
 CREATE TABLE IF NOT EXISTS class_sessions (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   class_id BIGINT UNSIGNED NOT NULL,
@@ -135,6 +142,7 @@ CREATE TABLE IF NOT EXISTS class_sessions (
   CONSTRAINT chk_sessions_status CHECK (status IN ('SCHEDULED', 'COMPLETED', 'CANCELLED'))
 ) ENGINE=InnoDB;
 
+-- Điểm danh theo cặp đăng ký-buổi học; khóa duy nhất ngăn một học viên bị ghi hai lần.
 CREATE TABLE IF NOT EXISTS attendances (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   registration_id BIGINT UNSIGNED NOT NULL,
@@ -153,6 +161,7 @@ CREATE TABLE IF NOT EXISTS attendances (
   CONSTRAINT chk_attendance_status CHECK (status IN ('PRESENT', 'ABSENT', 'LATE', 'EXCUSED'))
 ) ENGINE=InnoDB;
 
+-- Đánh giá lớp; mỗi học viên chỉ được tạo một đánh giá cho mỗi lớp.
 CREATE TABLE IF NOT EXISTS class_reviews (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   customer_id BIGINT UNSIGNED NOT NULL,
@@ -169,6 +178,7 @@ CREATE TABLE IF NOT EXISTS class_reviews (
   CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5)
 ) ENGINE=InnoDB;
 
+-- Bảng lương theo kỳ của giảng viên, tổng hợp từ các bản ghi công đã duyệt và chưa gắn kỳ khác.
 CREATE TABLE IF NOT EXISTS teacher_payrolls (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   teacher_id BIGINT UNSIGNED NOT NULL,
@@ -188,6 +198,7 @@ CREATE TABLE IF NOT EXISTS teacher_payrolls (
   CONSTRAINT chk_payroll_status CHECK (status IN ('DRAFT', 'APPROVED', 'PAID'))
 ) ENGINE=InnoDB;
 
+-- Bản ghi công CN05: lưu giờ thực tế, đơn giá snapshot, người duyệt và liên kết kỳ lương.
 CREATE TABLE IF NOT EXISTS teacher_work_logs (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   teacher_id BIGINT UNSIGNED NOT NULL,

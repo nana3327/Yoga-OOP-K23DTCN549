@@ -24,10 +24,20 @@ import java.util.List;
 public class TeacherAdminController {
     private final TeacherService teacherService;
 
+    /**
+     * Khởi tạo TeacherAdminController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param teacherService giá trị teacherService phục vụ thao tác
+     */
     public TeacherAdminController(TeacherService teacherService) {
         this.teacherService = teacherService;
     }
 
+    /**
+     * Truy vấn dữ liệu TeacherAdminController theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param keyword từ khóa tìm kiếm, có thể rỗng
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String keyword, Model model) {
         List<Teacher> teachers = teacherService.search(keyword);
@@ -38,6 +48,11 @@ public class TeacherAdminController {
         return "admin/teachers/list";
     }
 
+    /**
+     * Khởi tạo biểu mẫu rỗng và các thuộc tính cần thiết cho màn hình tạo mới.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("teacherForm", new TeacherCreateForm());
@@ -45,6 +60,14 @@ public class TeacherAdminController {
         return "admin/teachers/form";
     }
 
+    /**
+     * Tạo mới dữ liệu TeacherAdminController sau khi kiểm tra các điều kiện đầu vào.
+     * @param teacherForm biểu mẫu thông tin giảng viên cần xử lý
+     * @param bindingResult kết quả binding và validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping
     public String create(@Valid TeacherCreateForm teacherForm, BindingResult bindingResult,
                          Model model, RedirectAttributes redirectAttributes) {
@@ -63,6 +86,12 @@ public class TeacherAdminController {
         return "redirect:/admin/teachers";
     }
 
+    /**
+     * Nạp dữ liệu hiện có vào biểu mẫu để hiển thị màn hình cập nhật.
+     * @param id mã định danh của đối tượng
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable long id, Model model) {
         Teacher teacher = teacherService.findById(id);
@@ -71,6 +100,15 @@ public class TeacherAdminController {
         return "admin/teachers/form";
     }
 
+    /**
+     * Cập nhật dữ liệu TeacherAdminController và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param teacherForm biểu mẫu thông tin giảng viên cần xử lý
+     * @param bindingResult kết quả binding và validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}")
     public String update(@PathVariable long id, @Valid TeacherForm teacherForm,
                          BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
@@ -89,6 +127,12 @@ public class TeacherAdminController {
         return "redirect:/admin/teachers";
     }
 
+    /**
+     * Loại bỏ dữ liệu TeacherAdminController theo chính sách xóa được tầng nghiệp vụ quy định.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {
@@ -100,6 +144,11 @@ public class TeacherAdminController {
         return "redirect:/admin/teachers";
     }
 
+    /**
+     * Sao chép dữ liệu đối tượng nghiệp vụ sang biểu mẫu dùng cho màn hình cập nhật.
+     * @param teacher đối tượng giảng viên nguồn
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private static TeacherForm toForm(Teacher teacher) {
         TeacherForm form = new TeacherForm();
         form.setId(teacher.getId());

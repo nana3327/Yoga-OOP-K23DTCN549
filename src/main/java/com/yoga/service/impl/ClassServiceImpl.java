@@ -31,18 +31,32 @@ public class ClassServiceImpl implements ClassService {
     private final ClassSessionDao sessionDao;
     private final TeacherDao teacherDao;
 
+    /**
+     * Khởi tạo ClassServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param classDao giá trị classDao phục vụ thao tác
+     * @param sessionDao giá trị sessionDao phục vụ thao tác
+     * @param teacherDao giá trị teacherDao phục vụ thao tác
+     */
     public ClassServiceImpl(YogaClassDao classDao, ClassSessionDao sessionDao, TeacherDao teacherDao) {
         this.classDao = classDao;
         this.sessionDao = sessionDao;
         this.teacherDao = teacherDao;
     }
 
+    /**
+     * Truy vấn dữ liệu ClassServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     public List<YogaClass> listPublic() {
         return classDao.findAll(null, false);
     }
 
+    /**
+     * Truy vấn dữ liệu ClassServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
@@ -50,6 +64,11 @@ public class ClassServiceImpl implements ClassService {
         return classDao.findAll(null, true);
     }
 
+    /**
+     * Truy vấn dữ liệu ClassServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param teacherId mã giảng viên
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('TEACHER')")
@@ -57,12 +76,22 @@ public class ClassServiceImpl implements ClassService {
         return classDao.findAll(teacherId, true);
     }
 
+    /**
+     * Truy vấn dữ liệu ClassServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param id mã định danh của đối tượng
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @Override
     @Transactional(readOnly = true)
     public YogaClass findById(long id) {
         return classDao.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy lớp học."));
     }
 
+    /**
+     * Tạo mới dữ liệu ClassServiceImpl sau khi kiểm tra các điều kiện đầu vào.
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     * @return mã định danh hoặc giá trị số đã tính được
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -81,6 +110,11 @@ public class ClassServiceImpl implements ClassService {
         return classId;
     }
 
+    /**
+     * Cập nhật dữ liệu ClassServiceImpl và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -105,6 +139,10 @@ public class ClassServiceImpl implements ClassService {
         }
     }
 
+    /**
+     * Loại bỏ dữ liệu ClassServiceImpl theo chính sách xóa được tầng nghiệp vụ quy định.
+     * @param id mã định danh của đối tượng
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -113,6 +151,11 @@ public class ClassServiceImpl implements ClassService {
         classDao.softDelete(id);
     }
 
+    /**
+     * Thực hiện thao tác ensureNoConflict trong phạm vi trách nhiệm của ClassServiceImpl.
+     * @param candidate giá trị candidate phục vụ thao tác
+     * @param excludedClassId giá trị excludedClassId phục vụ thao tác
+     */
     private void ensureNoConflict(YogaClass candidate, Long excludedClassId) {
         for (YogaClass existing : classDao.findAll(candidate.getTeacherId(), true)) {
             if ((excludedClassId == null || !excludedClassId.equals(existing.getId()))
@@ -123,6 +166,10 @@ public class ClassServiceImpl implements ClassService {
         }
     }
 
+    /**
+     * Thực hiện thao tác validateSchedule trong phạm vi trách nhiệm của ClassServiceImpl.
+     * @param yogaClass giá trị yogaClass phục vụ thao tác
+     */
     private static void validateSchedule(YogaClass yogaClass) {
         if (yogaClass.getName() == null || yogaClass.getName().isBlank()
                 || yogaClass.getName().length() > 100 || yogaClass.getCapacity() < 1
@@ -144,6 +191,11 @@ public class ClassServiceImpl implements ClassService {
         }
     }
 
+    /**
+     * Thực hiện thao tác generateSessions trong phạm vi trách nhiệm của ClassServiceImpl.
+     * @param yogaClass giá trị yogaClass phục vụ thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     private static List<ClassSession> generateSessions(YogaClass yogaClass) {
         List<ClassSession> sessions = new ArrayList<>();
         LocalDate firstDate = yogaClass.getStartDate().isBefore(LocalDate.now())
@@ -158,6 +210,12 @@ public class ClassServiceImpl implements ClassService {
         return sessions;
     }
 
+    /**
+     * Thực hiện thao tác scheduleChanged trong phạm vi trách nhiệm của ClassServiceImpl.
+     * @param original giá trị original phục vụ thao tác
+     * @param updated giá trị updated phục vụ thao tác
+     * @return true nếu điều kiện được thỏa mãn; ngược lại false
+     */
     private static boolean scheduleChanged(YogaClass original, YogaClass updated) {
         return !original.getTeacherId().equals(updated.getTeacherId())
                 || !original.getWeekdays().equals(updated.getWeekdays())
@@ -167,6 +225,12 @@ public class ClassServiceImpl implements ClassService {
                 || !original.getEndDate().equals(updated.getEndDate());
     }
 
+    /**
+     * Chuyển dữ liệu biểu mẫu đã chuẩn hóa thành đối tượng nghiệp vụ để lưu trữ.
+     * @param id mã định danh của đối tượng
+     * @param form biểu mẫu chứa dữ liệu đầu vào đã binding
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private static YogaClass toEntity(Long id, ClassForm form) {
         Set<Integer> days = form.getWeekdays() == null ? Set.of() : new HashSet<>(form.getWeekdays());
         if (days.stream().anyMatch(day -> day < 1 || day > 7)) {

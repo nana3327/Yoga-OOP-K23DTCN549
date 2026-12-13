@@ -28,6 +28,16 @@ public class TeacherPortalServiceImpl implements TeacherPortalService {
     private final TeacherWorkLogService workLogService;
     private final TeacherPayrollService payrollService;
 
+    /**
+     * Khởi tạo TeacherPortalServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param userDao giá trị userDao phục vụ thao tác
+     * @param teacherDao giá trị teacherDao phục vụ thao tác
+     * @param classService giá trị classService phục vụ thao tác
+     * @param sessionDao giá trị sessionDao phục vụ thao tác
+     * @param reviewDao giá trị reviewDao phục vụ thao tác
+     * @param workLogService giá trị workLogService phục vụ thao tác
+     * @param payrollService giá trị payrollService phục vụ thao tác
+     */
     public TeacherPortalServiceImpl(UserDao userDao, TeacherDao teacherDao, ClassService classService,
                                     ClassSessionDao sessionDao, ClassReviewDao reviewDao,
                                     TeacherWorkLogService workLogService, TeacherPayrollService payrollService) {
@@ -40,6 +50,11 @@ public class TeacherPortalServiceImpl implements TeacherPortalService {
         this.payrollService = payrollService;
     }
 
+    /**
+     * Tổng hợp dữ liệu bảng điều khiển của người dùng đã xác thực và chuyển cho tầng hiển thị.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('TEACHER')")

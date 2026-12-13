@@ -21,10 +21,20 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CustomerAdminController {
     private final CustomerService customerService;
 
+    /**
+     * Khởi tạo CustomerAdminController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param customerService giá trị customerService phục vụ thao tác
+     */
     public CustomerAdminController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
+    /**
+     * Truy vấn dữ liệu CustomerAdminController theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param keyword từ khóa tìm kiếm, có thể rỗng
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String keyword, Model model) {
         model.addAttribute("customers", customerService.search(keyword));
@@ -33,6 +43,12 @@ public class CustomerAdminController {
         return "admin/customers/list";
     }
 
+    /**
+     * Nạp dữ liệu hiện có vào biểu mẫu để hiển thị màn hình cập nhật.
+     * @param id mã định danh của đối tượng
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable long id, Model model) {
         Customer customer = customerService.findById(id);
@@ -48,6 +64,15 @@ public class CustomerAdminController {
         return "admin/customers/form";
     }
 
+    /**
+     * Cập nhật dữ liệu CustomerAdminController và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param customerForm giá trị customerForm phục vụ thao tác
+     * @param errors kết quả validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}")
     public String update(@PathVariable long id, @Valid CustomerForm customerForm,
                          BindingResult errors, Model model, RedirectAttributes redirectAttributes) {
@@ -66,6 +91,12 @@ public class CustomerAdminController {
         return "redirect:/admin/customers";
     }
 
+    /**
+     * Loại bỏ dữ liệu CustomerAdminController theo chính sách xóa được tầng nghiệp vụ quy định.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {

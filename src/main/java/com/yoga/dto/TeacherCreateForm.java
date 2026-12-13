@@ -15,8 +15,24 @@ public class TeacherCreateForm extends TeacherForm {
     @Size(min = 10, max = 72, message = "Mật khẩu cần từ 10 đến 72 ký tự.")
     private String initialPassword;
 
+    /**
+     * Trả về thuộc tính Username của đối tượng.
+     * @return giá trị getUsername hiện tại
+     */
     public String getUsername() { return username; }
+    /**
+     * Cập nhật thuộc tính Username sau khi dữ liệu được binding.
+     * @param username giá trị username cần sử dụng
+     */
     public void setUsername(String username) { this.username = username; }
+    /**
+     * Trả về thuộc tính InitialPassword của đối tượng.
+     * @return giá trị getInitialPassword hiện tại
+     */
     public String getInitialPassword() { return initialPassword; }
+    /**
+     * Cập nhật thuộc tính InitialPassword sau khi dữ liệu được binding.
+     * @param initialPassword giá trị initialPassword cần sử dụng
+     */
     public void setInitialPassword(String initialPassword) { this.initialPassword = initialPassword; }
 }

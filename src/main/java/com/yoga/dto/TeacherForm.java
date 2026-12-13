@@ -48,22 +48,94 @@ public class TeacherForm {
     @NotNull(message = "Vui lòng chọn trạng thái.")
     private TeacherStatus status = TeacherStatus.ACTIVE;
 
+    /**
+     * Trả về thuộc tính Id của đối tượng.
+     * @return giá trị getId hiện tại
+     */
     public Long getId() { return id; }
+    /**
+     * Cập nhật thuộc tính Id sau khi dữ liệu được binding.
+     * @param id giá trị id cần sử dụng
+     */
     public void setId(Long id) { this.id = id; }
+    /**
+     * Trả về thuộc tính FullName của đối tượng.
+     * @return giá trị getFullName hiện tại
+     */
     public String getFullName() { return fullName; }
+    /**
+     * Cập nhật thuộc tính FullName sau khi dữ liệu được binding.
+     * @param fullName giá trị fullName cần sử dụng
+     */
     public void setFullName(String fullName) { this.fullName = fullName; }
+    /**
+     * Trả về thuộc tính Email của đối tượng.
+     * @return giá trị getEmail hiện tại
+     */
     public String getEmail() { return email; }
+    /**
+     * Cập nhật thuộc tính Email sau khi dữ liệu được binding.
+     * @param email giá trị email cần sử dụng
+     */
     public void setEmail(String email) { this.email = email; }
+    /**
+     * Trả về thuộc tính Phone của đối tượng.
+     * @return giá trị getPhone hiện tại
+     */
     public String getPhone() { return phone; }
+    /**
+     * Cập nhật thuộc tính Phone sau khi dữ liệu được binding.
+     * @param phone giá trị phone cần sử dụng
+     */
     public void setPhone(String phone) { this.phone = phone; }
+    /**
+     * Trả về thuộc tính Birthday của đối tượng.
+     * @return giá trị getBirthday hiện tại
+     */
     public LocalDate getBirthday() { return birthday; }
+    /**
+     * Cập nhật thuộc tính Birthday sau khi dữ liệu được binding.
+     * @param birthday giá trị birthday cần sử dụng
+     */
     public void setBirthday(LocalDate birthday) { this.birthday = birthday; }
+    /**
+     * Trả về thuộc tính ExperienceYears của đối tượng.
+     * @return giá trị getExperienceYears hiện tại
+     */
     public int getExperienceYears() { return experienceYears; }
+    /**
+     * Cập nhật thuộc tính ExperienceYears sau khi dữ liệu được binding.
+     * @param experienceYears giá trị experienceYears cần sử dụng
+     */
     public void setExperienceYears(int experienceYears) { this.experienceYears = experienceYears; }
+    /**
+     * Trả về thuộc tính Specialty của đối tượng.
+     * @return giá trị getSpecialty hiện tại
+     */
     public String getSpecialty() { return specialty; }
+    /**
+     * Cập nhật thuộc tính Specialty sau khi dữ liệu được binding.
+     * @param specialty giá trị specialty cần sử dụng
+     */
     public void setSpecialty(String specialty) { this.specialty = specialty; }
+    /**
+     * Trả về thuộc tính Description của đối tượng.
+     * @return giá trị getDescription hiện tại
+     */
     public String getDescription() { return description; }
+    /**
+     * Cập nhật thuộc tính Description sau khi dữ liệu được binding.
+     * @param description giá trị description cần sử dụng
+     */
     public void setDescription(String description) { this.description = description; }
+    /**
+     * Trả về thuộc tính Status của đối tượng.
+     * @return giá trị getStatus hiện tại
+     */
     public TeacherStatus getStatus() { return status; }
+    /**
+     * Cập nhật thuộc tính Status sau khi dữ liệu được binding.
+     * @param status giá trị status cần sử dụng
+     */
     public void setStatus(TeacherStatus status) { this.status = status; }
 }

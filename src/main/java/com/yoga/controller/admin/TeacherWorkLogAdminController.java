@@ -16,16 +16,32 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TeacherWorkLogAdminController {
     private final TeacherWorkLogService workLogService;
 
+    /**
+     * Khởi tạo TeacherWorkLogAdminController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param workLogService giá trị workLogService phục vụ thao tác
+     */
     public TeacherWorkLogAdminController(TeacherWorkLogService workLogService) {
         this.workLogService = workLogService;
     }
 
+    /**
+     * Truy vấn dữ liệu TeacherWorkLogAdminController theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("workLogs", workLogService.pendingForAdmin());
         return "admin/work-logs";
     }
 
+    /**
+     * Duyệt bản ghi công đang chờ, tính số phút và số tiền theo đơn giá tại thời điểm chấm công.
+     * @param id mã định danh của đối tượng
+     * @param authentication thông tin người dùng đã xác thực
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/approve")
     public String approve(@PathVariable long id, org.springframework.security.core.Authentication authentication,
                           RedirectAttributes redirectAttributes) {
@@ -38,6 +54,12 @@ public class TeacherWorkLogAdminController {
         return "redirect:/admin/work-logs";
     }
 
+    /**
+     * Từ chối bản ghi công đang chờ và đưa giá trị công, tiền về không.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/reject")
     public String reject(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {

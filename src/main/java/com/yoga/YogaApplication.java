@@ -8,6 +8,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  */
 @SpringBootApplication
 public class YogaApplication {
+    /**
+     * Thực hiện thao tác main trong phạm vi trách nhiệm của YogaApplication.
+     * @param args giá trị args phục vụ thao tác
+     */
     public static void main(String[] args) {
         SpringApplication.run(YogaApplication.class, args);
     }

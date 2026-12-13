@@ -31,6 +31,13 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
     private final UserDao userDao;
     private final BigDecimal defaultHourlyRate;
 
+    /**
+     * Khởi tạo TeacherWorkLogServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param workLogDao giá trị workLogDao phục vụ thao tác
+     * @param sessionDao giá trị sessionDao phục vụ thao tác
+     * @param userDao giá trị userDao phục vụ thao tác
+     * @param defaultHourlyRate đơn giá giờ dạy mặc định từ cấu hình
+     */
     public TeacherWorkLogServiceImpl(TeacherWorkLogDao workLogDao, ClassSessionDao sessionDao,
                                      UserDao userDao,
                                      @Value("${yoga.payroll.default-hourly-rate:250000}") BigDecimal defaultHourlyRate) {
@@ -40,6 +47,11 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
         this.defaultHourlyRate = defaultHourlyRate;
     }
 
+    /**
+     * Lấy dữ liệu thuộc đúng hồ sơ giảng viên liên kết với tài khoản đăng nhập.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('TEACHER')")
@@ -47,6 +59,10 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
         return workLogDao.findForTeacher(requireTeacher(username).getTeacherId());
     }
 
+    /**
+     * Lấy các bản ghi công đang chờ quản trị viên xét duyệt.
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
@@ -54,6 +70,14 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
         return workLogDao.findPending();
     }
 
+    /**
+     * Tiếp nhận đề nghị chấm công, kiểm tra buổi thuộc phân công và thời gian thực tế hợp lệ.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @param sessionId mã buổi học
+     * @param actualStart thời điểm bắt đầu giảng dạy thực tế
+     * @param actualEnd thời điểm kết thúc giảng dạy thực tế
+     * @param note ghi chú nghiệp vụ, có thể để trống
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('TEACHER')")
@@ -81,6 +105,11 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
                 defaultHourlyRate, note == null ? null : note.trim());
     }
 
+    /**
+     * Duyệt bản ghi công đang chờ, tính số phút và số tiền theo đơn giá tại thời điểm chấm công.
+     * @param adminUsername tên đăng nhập quản trị viên duyệt
+     * @param workLogId mã bản ghi chấm công
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -98,6 +127,10 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
         workLogDao.updateApproval(workLogId, WorkLogStatus.APPROVED, minutes, amount, admin.getId());
     }
 
+    /**
+     * Từ chối bản ghi công đang chờ và đưa giá trị công, tiền về không.
+     * @param workLogId mã bản ghi chấm công
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -110,6 +143,11 @@ public class TeacherWorkLogServiceImpl implements TeacherWorkLogService {
         workLogDao.updateApproval(workLogId, WorkLogStatus.REJECTED, 0, BigDecimal.ZERO, null);
     }
 
+    /**
+     * Xác thực tài khoản đang hoạt động có vai trò giảng viên và có hồ sơ liên kết.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private User requireTeacher(String username) {
         User user = userDao.findActiveByIdentifier(username)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản giảng viên."));

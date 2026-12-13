@@ -22,6 +22,12 @@ public class CustomerDashboardController {
     private final ClassService classService;
     private final AttendanceService attendanceService;
 
+    /**
+     * Khởi tạo CustomerDashboardController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param registrationService giá trị registrationService phục vụ thao tác
+     * @param classService giá trị classService phục vụ thao tác
+     * @param attendanceService giá trị attendanceService phục vụ thao tác
+     */
     public CustomerDashboardController(RegistrationService registrationService, ClassService classService,
                                        AttendanceService attendanceService) {
         this.registrationService = registrationService;
@@ -29,6 +35,12 @@ public class CustomerDashboardController {
         this.attendanceService = attendanceService;
     }
 
+    /**
+     * Tổng hợp dữ liệu bảng điều khiển của người dùng đã xác thực và chuyển cho tầng hiển thị.
+     * @param authentication thông tin người dùng đã xác thực
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping({"", "/", "/dashboard"})
     public String dashboard(Authentication authentication, Model model) {
         model.addAttribute("registrations",
@@ -38,6 +50,14 @@ public class CustomerDashboardController {
         return "customer/dashboard";
     }
 
+    /**
+     * Tạo mới dữ liệu CustomerDashboardController sau khi kiểm tra các điều kiện đầu vào.
+     * @param authentication thông tin người dùng đã xác thực
+     * @param classId giá trị classId phục vụ thao tác
+     * @param packageMonths giá trị packageMonths phục vụ thao tác
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @PostMapping("/registrations")
     public String register(Authentication authentication, @RequestParam long classId,
                            @RequestParam int packageMonths, RedirectAttributes redirectAttributes) {
@@ -52,6 +72,13 @@ public class CustomerDashboardController {
         return "redirect:/customer/dashboard";
     }
 
+    /**
+     * Kiểm tra ràng buộc CustomerDashboardController tương ứng với điều kiện được cung cấp.
+     * @param authentication thông tin người dùng đã xác thực
+     * @param registrationId mã đăng ký lớp
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @PostMapping("/registrations/cancel")
     public String cancel(Authentication authentication, @RequestParam long registrationId,
                          RedirectAttributes redirectAttributes) {

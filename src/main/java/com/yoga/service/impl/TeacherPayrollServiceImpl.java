@@ -26,6 +26,13 @@ public class TeacherPayrollServiceImpl implements TeacherPayrollService {
     private final TeacherDao teacherDao;
     private final UserDao userDao;
 
+    /**
+     * Khởi tạo TeacherPayrollServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param payrollDao giá trị payrollDao phục vụ thao tác
+     * @param workLogDao giá trị workLogDao phục vụ thao tác
+     * @param teacherDao giá trị teacherDao phục vụ thao tác
+     * @param userDao giá trị userDao phục vụ thao tác
+     */
     public TeacherPayrollServiceImpl(TeacherPayrollDao payrollDao, TeacherWorkLogDao workLogDao,
                                      TeacherDao teacherDao, UserDao userDao) {
         this.payrollDao = payrollDao;
@@ -34,6 +41,10 @@ public class TeacherPayrollServiceImpl implements TeacherPayrollService {
         this.userDao = userDao;
     }
 
+    /**
+     * Truy vấn dữ liệu TeacherPayrollServiceImpl theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
@@ -41,6 +52,11 @@ public class TeacherPayrollServiceImpl implements TeacherPayrollService {
         return payrollDao.findAll(null);
     }
 
+    /**
+     * Lấy dữ liệu thuộc đúng hồ sơ giảng viên liên kết với tài khoản đăng nhập.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('TEACHER')")
@@ -53,6 +69,13 @@ public class TeacherPayrollServiceImpl implements TeacherPayrollService {
         return payrollDao.findAll(teacher.getTeacherId());
     }
 
+    /**
+     * Tổng hợp các bản ghi công đã duyệt trong kỳ và tạo bảng lương, bảo đảm không tính trùng.
+     * @param teacherId mã giảng viên
+     * @param start ngày hoặc thời điểm bắt đầu
+     * @param end ngày hoặc thời điểm kết thúc
+     * @return mã định danh hoặc giá trị số đã tính được
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -73,6 +96,10 @@ public class TeacherPayrollServiceImpl implements TeacherPayrollService {
         return payrollId;
     }
 
+    /**
+     * Ghi nhận bảng lương đã thanh toán và đồng bộ trạng thái các bản ghi công liên quan.
+     * @param payrollId mã bảng lương
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")

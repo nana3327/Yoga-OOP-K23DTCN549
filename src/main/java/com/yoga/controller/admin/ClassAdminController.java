@@ -25,11 +25,21 @@ public class ClassAdminController {
     private final ClassService classService;
     private final TeacherDao teacherDao;
 
+    /**
+     * Khởi tạo ClassAdminController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param classService giá trị classService phục vụ thao tác
+     * @param teacherDao giá trị teacherDao phục vụ thao tác
+     */
     public ClassAdminController(ClassService classService, TeacherDao teacherDao) {
         this.classService = classService;
         this.teacherDao = teacherDao;
     }
 
+    /**
+     * Truy vấn dữ liệu ClassAdminController theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("classes", classService.listAdmin());
@@ -37,6 +47,11 @@ public class ClassAdminController {
         return "admin/classes/list";
     }
 
+    /**
+     * Khởi tạo biểu mẫu rỗng và các thuộc tính cần thiết cho màn hình tạo mới.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping("/new")
     public String createForm(Model model) {
         model.addAttribute("classForm", new ClassForm());
@@ -46,6 +61,14 @@ public class ClassAdminController {
         return "admin/classes/form";
     }
 
+    /**
+     * Tạo mới dữ liệu ClassAdminController sau khi kiểm tra các điều kiện đầu vào.
+     * @param classForm giá trị classForm phục vụ thao tác
+     * @param errors kết quả validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping
     public String create(@Valid ClassForm classForm, BindingResult errors, Model model,
                          RedirectAttributes redirectAttributes) {
@@ -68,6 +91,12 @@ public class ClassAdminController {
         return "redirect:/admin/classes";
     }
 
+    /**
+     * Nạp dữ liệu hiện có vào biểu mẫu để hiển thị màn hình cập nhật.
+     * @param id mã định danh của đối tượng
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable long id, Model model) {
         var yogaClass = classService.findById(id);
@@ -91,6 +120,15 @@ public class ClassAdminController {
         return "admin/classes/form";
     }
 
+    /**
+     * Cập nhật dữ liệu ClassAdminController và các liên kết nghiệp vụ tương ứng.
+     * @param id mã định danh của đối tượng
+     * @param classForm giá trị classForm phục vụ thao tác
+     * @param errors kết quả validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}")
     public String update(@PathVariable long id, @Valid ClassForm classForm, BindingResult errors,
                          Model model, RedirectAttributes redirectAttributes) {
@@ -111,6 +149,12 @@ public class ClassAdminController {
         return "redirect:/admin/classes";
     }
 
+    /**
+     * Loại bỏ dữ liệu ClassAdminController theo chính sách xóa được tầng nghiệp vụ quy định.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {
@@ -122,6 +166,10 @@ public class ClassAdminController {
         return "redirect:/admin/classes";
     }
 
+    /**
+     * Thực hiện thao tác activeTeachers trong phạm vi trách nhiệm của ClassAdminController.
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     private List<Teacher> activeTeachers() {
         return teacherDao.findPublicProfiles();
     }

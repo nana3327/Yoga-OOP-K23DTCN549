@@ -26,6 +26,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Kiểm thử nghiệp vụ chấm công CN05 với các DAO được mô phỏng bằng Mockito.
+ * Các tình huống tập trung vào quyền sở hữu buổi học, trạng thái hoàn thành và giới hạn thời gian.
+ */
 @ExtendWith(MockitoExtension.class)
 class TeacherWorkLogServiceImplTest {
     @Mock private TeacherWorkLogDao workLogDao;
@@ -34,12 +38,18 @@ class TeacherWorkLogServiceImplTest {
 
     private TeacherWorkLogServiceImpl service;
 
+    /**
+     * Cập nhật thuộc tính Up của đối tượng TeacherWorkLogServiceImplTest.
+     */
     @BeforeEach
     void setUp() {
         service = new TeacherWorkLogServiceImpl(workLogDao, sessionDao, userDao,
                 new BigDecimal("300000"));
     }
 
+    /**
+     * Thực hiện thao tác teacherCannotSubmitWorkForAnotherTeachersSession trong phạm vi trách nhiệm của TeacherWorkLogServiceImplTest.
+     */
     @Test
     void teacherCannotSubmitWorkForAnotherTeachersSession() {
         when(userDao.findActiveByIdentifier("teacher"))
@@ -55,6 +65,9 @@ class TeacherWorkLogServiceImplTest {
                 org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(), eq(null));
     }
 
+    /**
+     * Thực hiện thao tác approvalCalculatesPayFromApprovedMinutesAndSnapshotRate trong phạm vi trách nhiệm của TeacherWorkLogServiceImplTest.
+     */
     @Test
     void approvalCalculatesPayFromApprovedMinutesAndSnapshotRate() {
         when(userDao.findActiveByIdentifier("admin"))
@@ -70,6 +83,13 @@ class TeacherWorkLogServiceImplTest {
                 new BigDecimal("450000.00"), 99L);
     }
 
+    /**
+     * Thực hiện thao tác user trong phạm vi trách nhiệm của TeacherWorkLogServiceImplTest.
+     * @param id mã định danh của đối tượng
+     * @param role giá trị role phục vụ thao tác
+     * @param teacherId mã giảng viên
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private static User user(Long id, Role role, Long teacherId) {
         return new User(id, role == Role.ADMIN ? "admin" : "teacher",
                 "demo@vita.test", "not-used-by-this-unit-test", role, null, teacherId, true);

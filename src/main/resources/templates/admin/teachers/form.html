@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- CN05: form thêm/sửa; th:object binding DTO và hiển thị lỗi Jakarta Validation/BindingResult. -->
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${pageTitle + ' | Vita Yoga'}">Giảng viên | Vita Yoga</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body class="admin-page"><div th:replace="~{fragments/site-nav :: adminSidebar}"></div><main class="admin-main"><header class="admin-topbar"><div><span class="breadcrumb"><a th:href="@{/admin/dashboard}">Không gian quản trị</a> <b>/</b> <a th:href="@{/admin/teachers}">Giảng viên</a> <b>/</b> <span th:text="${pageTitle}">Biểu mẫu</span></span><h1 th:text="${pageTitle}">Thông tin giảng viên</h1><p class="muted">Thông tin hồ sơ được dùng trong phân công lớp và tài khoản.</p></div></header>
 <section class="form-panel"><form th:object="${teacherForm}" th:action="${teacherForm.id == null ? '/admin/teachers' : '/admin/teachers/' + teacherForm.id}" method="post">

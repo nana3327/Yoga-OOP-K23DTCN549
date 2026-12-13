@@ -10,10 +10,18 @@ import org.springframework.stereotype.Repository;
 public class JdbcDashboardDaoImpl implements DashboardDao {
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Khởi tạo JdbcDashboardDaoImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param jdbcTemplate giá trị jdbcTemplate phục vụ thao tác
+     */
     public JdbcDashboardDaoImpl(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Trả về giá trị AdminStats được đóng gói trong đối tượng JdbcDashboardDaoImpl.
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @Override
     public DashboardStats getAdminStats() {
         return jdbcTemplate.queryForObject("""

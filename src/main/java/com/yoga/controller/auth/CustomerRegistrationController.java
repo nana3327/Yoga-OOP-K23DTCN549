@@ -15,16 +15,32 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class CustomerRegistrationController {
     private final CustomerService customerService;
 
+    /**
+     * Khởi tạo CustomerRegistrationController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param customerService giá trị customerService phục vụ thao tác
+     */
     public CustomerRegistrationController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
+    /**
+     * Thực hiện thao tác form trong phạm vi trách nhiệm của CustomerRegistrationController.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @GetMapping("/register")
     public String form(Model model) {
         model.addAttribute("registrationForm", new CustomerRegistrationForm());
         return "auth/register";
     }
 
+    /**
+     * Tạo mới dữ liệu CustomerRegistrationController sau khi kiểm tra các điều kiện đầu vào.
+     * @param registrationForm giá trị registrationForm phục vụ thao tác
+     * @param errors kết quả validation của biểu mẫu
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @PostMapping("/register")
     public String register(@Valid CustomerRegistrationForm registrationForm, BindingResult errors, Model model) {
         if (errors.hasErrors()) return "auth/register";

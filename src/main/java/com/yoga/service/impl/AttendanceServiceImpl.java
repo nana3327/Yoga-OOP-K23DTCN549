@@ -30,6 +30,13 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final RegistrationDao registrationDao;
     private final UserDao userDao;
 
+    /**
+     * Khởi tạo AttendanceServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param attendanceDao giá trị attendanceDao phục vụ thao tác
+     * @param sessionDao giá trị sessionDao phục vụ thao tác
+     * @param registrationDao giá trị registrationDao phục vụ thao tác
+     * @param userDao giá trị userDao phục vụ thao tác
+     */
     public AttendanceServiceImpl(AttendanceDao attendanceDao, ClassSessionDao sessionDao,
                                  RegistrationDao registrationDao, UserDao userDao) {
         this.attendanceDao = attendanceDao;
@@ -38,6 +45,12 @@ public class AttendanceServiceImpl implements AttendanceService {
         this.userDao = userDao;
     }
 
+    /**
+     * Thực hiện thao tác rosterForTeacher trong phạm vi trách nhiệm của AttendanceServiceImpl.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @param sessionId mã buổi học
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('TEACHER')")
@@ -47,6 +60,14 @@ public class AttendanceServiceImpl implements AttendanceService {
         return attendanceDao.findRosterForSession(sessionId);
     }
 
+    /**
+     * Thực hiện thao tác markForTeacher trong phạm vi trách nhiệm của AttendanceServiceImpl.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @param sessionId mã buổi học
+     * @param registrationId mã đăng ký lớp
+     * @param status trạng thái nghiệp vụ cần áp dụng
+     * @param note ghi chú nghiệp vụ, có thể để trống
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('TEACHER')")
@@ -68,6 +89,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                 note == null ? null : note.trim(), teacher.getId());
     }
 
+    /**
+     * Thực hiện thao tác completeSession trong phạm vi trách nhiệm của AttendanceServiceImpl.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @param sessionId mã buổi học
+     */
     @Override
     @Transactional
     @PreAuthorize("hasRole('TEACHER')")
@@ -80,6 +106,11 @@ public class AttendanceServiceImpl implements AttendanceService {
         sessionDao.updateStatus(sessionId, SessionStatus.COMPLETED);
     }
 
+    /**
+     * Thực hiện thao tác historyForCustomer trong phạm vi trách nhiệm của AttendanceServiceImpl.
+     * @param username tên đăng nhập dùng để xác định người thao tác
+     * @return tập dữ liệu phù hợp với điều kiện truy vấn; không trả về null
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('CUSTOMER')")
@@ -92,6 +123,11 @@ public class AttendanceServiceImpl implements AttendanceService {
         return attendanceDao.findHistoryForCustomer(user.getCustomerId());
     }
 
+    /**
+     * Xác thực tài khoản đang hoạt động có vai trò giảng viên và có hồ sơ liên kết.
+     * @param identifier giá trị identifier phục vụ thao tác
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private User requireTeacher(String identifier) {
         User user = userDao.findActiveByIdentifier(identifier)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy tài khoản."));
@@ -101,6 +137,12 @@ public class AttendanceServiceImpl implements AttendanceService {
         return user;
     }
 
+    /**
+     * Thực hiện thao tác requireAssignedSession trong phạm vi trách nhiệm của AttendanceServiceImpl.
+     * @param teacher đối tượng giảng viên nguồn
+     * @param sessionId mã buổi học
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     private ClassSession requireAssignedSession(User teacher, long sessionId) {
         ClassSession session = sessionDao.findById(sessionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy buổi học."));

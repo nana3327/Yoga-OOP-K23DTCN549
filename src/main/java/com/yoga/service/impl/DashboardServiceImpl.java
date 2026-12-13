@@ -12,10 +12,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class DashboardServiceImpl implements DashboardService {
     private final DashboardDao dashboardDao;
 
+    /**
+     * Khởi tạo DashboardServiceImpl với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param dashboardDao giá trị dashboardDao phục vụ thao tác
+     */
     public DashboardServiceImpl(DashboardDao dashboardDao) {
         this.dashboardDao = dashboardDao;
     }
 
+    /**
+     * Thực hiện thao tác adminStats trong phạm vi trách nhiệm của DashboardServiceImpl.
+     * @return kết quả của thao tác theo kiểu dữ liệu khai báo
+     */
     @Override
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")

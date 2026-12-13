@@ -16,16 +16,31 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class RegistrationAdminController {
     private final RegistrationService registrationService;
 
+    /**
+     * Khởi tạo RegistrationAdminController với các phụ thuộc hoặc dữ liệu ban đầu được cung cấp.
+     * @param registrationService giá trị registrationService phục vụ thao tác
+     */
     public RegistrationAdminController(RegistrationService registrationService) {
         this.registrationService = registrationService;
     }
 
+    /**
+     * Truy vấn dữ liệu RegistrationAdminController theo điều kiện đầu vào và các quy tắc lọc hiện hành.
+     * @param model mô hình dữ liệu chuyển sang Thymeleaf view
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("registrations", registrationService.summariesAll());
         return "admin/registrations/list";
     }
 
+    /**
+     * Duyệt bản ghi công đang chờ, tính số phút và số tiền theo đơn giá tại thời điểm chấm công.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/approve")
     public String approve(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {
@@ -37,6 +52,12 @@ public class RegistrationAdminController {
         return "redirect:/admin/registrations";
     }
 
+    /**
+     * Từ chối bản ghi công đang chờ và đưa giá trị công, tiền về không.
+     * @param id mã định danh của đối tượng
+     * @param redirectAttributes thuộc tính flash dùng sau khi chuyển hướng
+     * @return tên Thymeleaf view cần render hoặc URL redirect sau khi xử lý
+     */
     @PostMapping("/{id}/reject")
     public String reject(@PathVariable long id, RedirectAttributes redirectAttributes) {
         try {

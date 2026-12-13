@@ -38,6 +38,11 @@ public final class PriceCalculator {
         };
     }
 
+    /**
+     * Trả về giá trị SupportedMonths được đóng gói trong đối tượng PriceCalculator.
+     * @param months giá trị months phục vụ thao tác
+     * @return true nếu điều kiện được thỏa mãn; ngược lại false
+     */
     private boolean isSupportedMonths(int months) {
         return months == 1 || months == 3 || months == 6 || months == 12;
     }
